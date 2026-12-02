@@ -4,7 +4,7 @@
 
 ## 直接使用（Windows 64 位）
 
-本机第 12 周试用包：`release/shujuku-week12-windows-x64.zip`。已解压的程序可直接双击 `release/屿账/屿账.exe`。
+下载 [第 12 周 Windows 试用包](https://github.com/shen-ba-2005/shujuku/releases/download/v0.12.0/shujuku-week12-windows-x64.zip)，或查看 [v0.12.0 发布页](https://github.com/shen-ba-2005/shujuku/releases/tag/v0.12.0)。
 
 GitHub 的 [v0.8.1 历史发布](https://github.com/shen-ba-2005/shujuku/releases/tag/v0.8.1) 对应第 8 周。
 
