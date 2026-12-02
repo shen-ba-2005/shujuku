@@ -20,6 +20,7 @@ GitHub 的 **Code → Download ZIP** 下载的是源码。更详细的步骤见 
 ## 第 12 周检查材料
 
 - [第 12 周系统实现汇报（PowerPoint，约 5 分钟）](docs/第12周-系统实现汇报.pptx)
+- [第 12 周 PPT 逐页讲稿（Markdown）](docs/第12周-PPT逐页讲稿.md)
 - [系统架构设计](docs/第12周-系统架构设计.md)、[基本表定义](docs/第12周-基本表定义.md)、[前后端主要实现技术](docs/第12周-前后端主要实现技术.md)
 
 ## 开发者运行（Windows PowerShell）
