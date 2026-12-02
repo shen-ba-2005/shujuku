@@ -16,6 +16,8 @@ RUNTIME = Path(os.environ.get('SHUJUKU_RUNTIME_DIR', ROOT / '.runtime'))
 CONFIG = RUNTIME / 'db.json'
 PORT = 3307
 DB_NAME = 'subscription_lab'
+sys.path.insert(0, str(ROOT))
+from database_setup import seed_database, upgrade_database
 
 
 def hidden():
@@ -101,7 +103,7 @@ def init_db():
         with conn.cursor() as cur:
             cur.execute('CREATE DATABASE IF NOT EXISTS subscription_lab CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci')
             cur.execute("CREATE USER IF NOT EXISTS 'lab_app'@'localhost' IDENTIFIED BY %s", (cfg['password'],))
-            cur.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON subscription_lab.* TO 'lab_app'@'localhost'")
+            cur.execute("GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON subscription_lab.* TO 'lab_app'@'localhost'")
         conn.commit()
     print(f'Project MySQL ready at 127.0.0.1:{cfg["port"]} ({DB_NAME})')
 
@@ -114,12 +116,18 @@ def seed():
             cur.execute('SHOW TABLES')
             if cur.fetchall():
                 raise SystemExit('Database is not empty. Seed refused; no existing data was changed.')
-            for file in ['001_schema.sql', '002_seed.sql']:
-                source = (ROOT / 'database' / file).read_text(encoding='utf-8')
-                for statement in source.split(';'):
-                    if statement.strip():
-                        cur.execute(statement)
-                print(f'Applied {file}')
+            seed_database(cur, ROOT)
+            conn.commit()
+            upgrade_database(cur, ROOT)
+        conn.commit()
+
+
+def migrate():
+    with connect(admin=True) as conn:
+        verify_owned(conn)
+        with conn.cursor() as cur:
+            cur.execute("GRANT EXECUTE ON subscription_lab.* TO 'lab_app'@'localhost'")
+            upgrade_database(cur, ROOT)
         conn.commit()
 
 
@@ -169,6 +177,6 @@ def stop():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['init-db', 'seed', 'serve', 'stop'])
+    parser.add_argument('action', choices=['init-db', 'seed', 'migrate', 'serve', 'stop'])
     action = parser.parse_args().action
-    {'init-db': init_db, 'seed': seed, 'serve': serve, 'stop': stop}[action]()
+    {'init-db': init_db, 'seed': seed, 'migrate': migrate, 'serve': serve, 'stop': stop}[action]()

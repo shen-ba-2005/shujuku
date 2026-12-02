@@ -1,0 +1,7 @@
+.demo-bar { justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.demo-bar input { margin-left: 5px; }
+.toolbar.workspace-actions { margin: 0 0 22px; flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.reminder button { margin-left: auto; flex-shrink: 0; }
+#monthly-report ul { padding-left: 20px; line-height: 1.8; }
+@media (max-width: 480px) { .demo-bar { flex-direction: row; } }

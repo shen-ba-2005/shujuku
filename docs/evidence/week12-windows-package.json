@@ -1,0 +1,18 @@
+{
+  "version": "v0.12.0",
+  "archive": "shujuku-week12-windows-x64.zip",
+  "bytes": 178766302,
+  "sha256": "817a2494829aa10a5acfc3cd4793ce3cda8e189799dfe42177b6dba1d80b253e",
+  "files": 287,
+  "launcher_sha256": "41610ae98b609f4a1c46c97a17f7aa55ca4d279c8ef140938b6cb2d8f24f55c1",
+  "includes": [
+    "Windows x64 launcher",
+    "MySQL server and original licenses",
+    "使用说明.txt"
+  ],
+  "excludes": [
+    "user database",
+    "credentials",
+    "development environment"
+  ]
+}

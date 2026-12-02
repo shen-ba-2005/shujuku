@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 275" width="920" height="275" role="img" aria-labelledby="title desc">
+  <title id="title">屿账 · 本地系统架构</title>
+  <desc id="desc">Windows 启动器管理本地静态服务、FastAPI 和 MySQL；浏览器用 HTTP 连接 API，API 通过 PyMySQL 执行原生 SQL。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#357a69"/></marker>
+  </defs>
+  <rect width="920" height="275" rx="16" fill="#f5f8f7"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#183635" text-anchor="middle">
+    <rect x="310" y="18" width="300" height="53" rx="9" fill="#174a43"/>
+    <text x="460" y="42" fill="white" font-size="18" font-weight="bold">Windows 启动器 · 屿账.exe</text>
+    <text x="460" y="61" fill="#d9f1e8" font-size="12">启动 / 升级 / 打开浏览器 / 安全退出</text>
+    <path d="M460 72v21M135 111V93H785v18M460 93v18" fill="none" stroke="#438776" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <g stroke="#b0ccc4" fill="#fff">
+      <rect x="25" y="113" width="220" height="121" rx="10"/>
+      <rect x="350" y="113" width="220" height="121" rx="10"/>
+      <rect x="675" y="113" width="220" height="121" rx="10"/>
+    </g>
+    <g font-size="19" font-weight="bold">
+      <text x="135" y="145">浏览器</text><text x="460" y="145">FastAPI</text><text x="785" y="145">MySQL / InnoDB</text>
+    </g>
+    <g font-size="14">
+      <text x="135" y="175">HTML / CSS / JavaScript</text><text x="135" y="201">静态服务 · 端口 5173</text>
+      <text x="460" y="175">Pydantic 输入校验</text><text x="460" y="201">Uvicorn · 端口 8000</text>
+      <text x="785" y="175">八张基本表、事务</text><text x="785" y="201">两个触发器、月报存储过程</text>
+    </g>
+    <g stroke="#357a69" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M249 178h97"/><path d="M574 178h97"/>
+    </g>
+    <g fill="#246150" font-size="13">
+      <text x="298" y="166">HTTP / JSON</text><text x="623" y="166">PyMySQL</text><text x="623" y="200">原生 SQL</text>
+    </g>
+    <text x="460" y="256" font-size="13" fill="#436b64">本地回环地址 · 浏览器不直接访问数据库 · 业务数据留在本机</text>
+  </g>
+</svg>

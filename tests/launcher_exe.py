@@ -93,7 +93,9 @@ if __name__ == '__main__':
     try:
         process = start()
         check('冻结EXE独立启动，无Python/MySQL PATH依赖；原生窗口可见')
+        assert request('health')['stage'] == 'week-12'
         assert float(request('dashboard')['spending']) == 175
+        assert len(request('reports/monthly')['by_payment']) == 2
         check('随包MySQL中文路径、首次初始化、真实接口和静态页面')
         payment = request('payments', {'label':'重启保留验证','channel':'other'}, 'POST')
         env = os.environ.copy()
@@ -109,6 +111,7 @@ if __name__ == '__main__':
         process = start()
         assert any(p['id'] == payment['id'] for p in request('payments'))
         assert float(request('dashboard')['spending']) == 175
+        assert sorted(float(row['total']) for row in request('reports/monthly')['by_payment']) == [46, 129]
         request('payments/' + str(payment['id']), method='DELETE')
         check('再次双击成功；用户新增数据保留且未重复导入示例')
         from playwright.sync_api import sync_playwright
@@ -119,13 +122,14 @@ if __name__ == '__main__':
             page.locator('#spending').wait_for()
             from playwright.sync_api import expect
             expect(page.locator('#spending')).to_have_text('¥175.00')
-            page.screenshot(path=str(ROOT / 'docs/evidence/launcher-browser.png'), full_page=True)
+            expect(page.locator('#report-idle')).to_contain_text('云屿 2TB 空间')
+            page.screenshot(path=str(ROOT / 'docs/evidence/week12-launcher-browser.png'), full_page=True)
             browser.close()
         check('冻结版服务在真实浏览器正确呈现175元仪表盘')
         stop(process)
         process = None
         check('第二次退出同样释放所有项目端口')
-        (ROOT / 'docs/evidence/launcher-exe.json').write_text(
+        (ROOT / 'docs/evidence/week12-launcher-exe.json').write_text(
             json.dumps({'passed':True,'checks':CHECKS,'data_scope':'isolated test directory',
                         'executable':'release/屿账/屿账.exe'}, ensure_ascii=False, indent=2)+'\n',
             encoding='utf-8', newline='\n')

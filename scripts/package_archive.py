@@ -6,7 +6,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'release' / '屿账'
-ARCHIVE = ROOT / 'release' / 'shujuku-windows-x64.zip'
+ARCHIVE = ROOT / 'release' / 'shujuku-week12-windows-x64.zip'
 
 
 def main():
@@ -35,13 +35,13 @@ def main():
     ARCHIVE.with_suffix('.zip.sha256').write_text(
         f'{digest}  {ARCHIVE.name}\n', encoding='ascii', newline='\n')
     manifest = {
-        'version': 'v0.8.1', 'archive': ARCHIVE.name, 'bytes': ARCHIVE.stat().st_size,
+        'version': 'v0.12.0', 'archive': ARCHIVE.name, 'bytes': ARCHIVE.stat().st_size,
         'sha256': digest, 'files': len(files),
         'launcher_sha256': hashlib.sha256((SOURCE / '屿账.exe').read_bytes()).hexdigest(),
         'includes': ['Windows x64 launcher', 'MySQL server and original licenses', '使用说明.txt'],
         'excludes': ['user database', 'credentials', 'development environment'],
     }
-    (ROOT / 'docs/evidence/windows-release.json').write_text(
+    (ROOT / 'docs/evidence/week12-windows-package.json').write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
 

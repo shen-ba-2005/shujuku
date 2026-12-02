@@ -1,19 +1,26 @@
 # 屿账 · 个人数字资产与订阅服务管理系统
 
-数据库课程大作业，第 8 周阶段版本。MySQL 8 / FastAPI / PyMySQL 原生 SQL / 原生 HTML、CSS、JavaScript，前后端分离，无 ORM。全部业务数据虚构。
+数据库课程大作业，第 12 周试用版。MySQL 8 / FastAPI / PyMySQL 原生 SQL / 原生 HTML、CSS、JavaScript，前后端分离，无 ORM。初始业务数据全部虚构。
 
 ## 直接使用（Windows 64 位）
 
-**[下载 Windows 应用包](https://github.com/shen-ba-2005/shujuku/releases/download/v0.8.1/shujuku-windows-x64.zip)** · [版本说明](https://github.com/shen-ba-2005/shujuku/releases/tag/v0.8.1)
+本机第 12 周试用包：`release/shujuku-week12-windows-x64.zip`。已解压的程序可直接双击 `release/屿账/屿账.exe`。
 
-1. 下载应用包并**全部解压**，不要在压缩包内直接运行。
+GitHub 的 [v0.8.1 历史发布](https://github.com/shen-ba-2005/shujuku/releases/tag/v0.8.1) 对应第 8 周。
+
+1. 将应用包**全部解压**，不要在压缩包内直接运行。
 2. 打开解压后的“屿账”文件夹，双击 **屿账.exe**。
 3. 首次准备数据请稍候，完成后自动打开浏览器；也可点击启动窗口的“打开应用”。
 4. 用完点击启动窗口的“退出应用”，等待窗口关闭。
 
 不需要安装 Python、MySQL 或编写命令。请保留 exe 旁边的 `mysql` 文件夹；个人数据保存在 `%LOCALAPPDATA%\Shujuku\data`，升级应用文件时不会重新导入示例。关闭浏览器只关闭页面。
 
-GitHub 的 **Code → Download ZIP** 下载的是源码；普通用户请使用上面的应用包。更详细的步骤见 [使用说明.txt](使用说明.txt)。
+GitHub 的 **Code → Download ZIP** 下载的是源码。更详细的步骤见 [使用说明.txt](使用说明.txt)。
+
+## 第 12 周检查材料
+
+- [5 分钟交流汇报（Word）](docs/第12周-5分钟交流汇报.docx)；[Markdown 讲稿](docs/第12周-5分钟交流汇报.md)
+- [系统架构设计](docs/第12周-系统架构设计.md)、[基本表定义](docs/第12周-基本表定义.md)、[前后端主要实现技术](docs/第12周-前后端主要实现技术.md)
 
 ## 开发者运行（Windows PowerShell）
 
@@ -29,7 +36,7 @@ python -m venv .venv
 
 打开 <http://127.0.0.1:5173>，API 文档 <http://127.0.0.1:8000/docs>。
 
-第二次启动只运行 `init-db` 和 `serve`；**seed 只用于空开发库**，遇到已有表会拒绝，不覆盖数据。实例正在运行或服务端口已占用时，按提示检查，不重复启动。初始化数据位于 `.runtime/mysql/`，密码配置位于 `.runtime/db.json`，均不提交 Git。不要删除该目录来解决普通启动问题，先检查日志。
+从第 8 周开发库升级时，在 `init-db` 后运行 `scripts/dev.py migrate`，成功后再运行 `serve`。之后只需 `init-db` 和 `serve`。**seed 只用于空开发库**，遇到已有表会拒绝，不覆盖数据。桌面 EXE 在启动时会自动升级。初始化数据位于 `.runtime/mysql/`，密码配置位于 `.runtime/db.json`，均不提交 Git。不要删除数据目录来解决普通启动问题，先检查日志。
 
 停止本项目进程：
 
@@ -45,24 +52,23 @@ python -m venv .venv
 - 仪表盘：月实际支出、活跃订阅、月折算金额、闲置续费资产数。
 - 扣费日历及点击明细、分类支出、预算进度、资产闲置饼图、未完成提醒。
 - 全部展示查询真实 MySQL；无图表模拟数据。初始月 2026-11，演示基准日 2026-11-10。
-- 8 张表、约束与索引、种子数据、JOIN/GROUP BY/EXISTS 代表性查询。
+- 模拟日期、续费提醒扫描、模拟续费和扣费流水、超预算告警、取消事务。
+- 资产新增及使用记录、预算设置、提醒完成、月报和流水。月报由存储过程返回支付方式、服务类型与闲置资产统计。
+- 八张表、两个触发器、一个存储过程、显式取消事务，以及 JOIN/GROUP BY/EXISTS 原生查询。
 
-**未实现**：取消业务事务、两个触发器、月汇总存储过程、模拟时间任务、资产/预算/提醒写界面、登录与密码库功能、最终 Word 报告和答辩材料。对应设计已经整理，不能把本阶段当成最终完整系统。
+试用版只做本地模拟，不接入真实支付、登录或凭据托管，也没有常驻定时任务。第 15 周正式报告和提交包随后整理。
 
 ## 验证
 
-在项目 MySQL、API 和前端启动后：
+第 12 周验收创建独立数据目录和 MySQL 实例；在应用端口 `8000`、`5173` 空闲且本机装有 Chrome 时运行：
 
 ```powershell
-.\.venv\Scripts\python.exe tests/verify_week8.py
-.\.venv\Scripts\python.exe tests/browser_week8.py
+.\.venv\Scripts\python.exe tests/verify_week12.py
 ```
 
 浏览器验收需要本机 Chrome（当前脚本使用 Playwright 的 chrome channel）。没有 Chrome 时，可安装兼容 Chromium 并相应调整启动设置。依赖已经包含在 lock 中。
 
-集成脚本创建随机命名 `subscription_verify_*` 临时库，在其中重建和验证约束，最后仅移除该临时库；API/浏览器检查会新增专用测试记录并通过 API 清理，不移除种子数据。默认种子基线应保持 4 个活跃订阅、175 元当月实际支出；若自行添加数据，固定基线验收需要在单独空开发环境运行，不能为了通过测试清空个人已有成果。
-
-证据：`docs/evidence/` 中 JSON 结果和桌面/手机截图。验收结论与范围见 [第8周验收记录](docs/第8周验收记录.md)。
+证据：[第12周联调](docs/evidence/week12-integration.json)、[EXE 验收](docs/evidence/week12-launcher-exe.json)、[月报截图](docs/evidence/week12-monthly.png)。第 8 周的证据见 [历史验收记录](docs/第8周验收记录.md)。
 
 ## 文件导航
 
@@ -85,4 +91,4 @@ AGENTS.md          长期总体约束
 
 三角色责任和实际贡献分别记录在 [协作记录](docs/协作记录.md)，A/B/C 为组织标签，不伪造三位成员的参与历史。
 
-本机已构建产物位于 `release\屿账\屿账.exe`。开发者构建说明及七项 EXE 验收范围见 [应用启动方案](docs/应用启动方案.md)。发布包通过 GitHub Release 提供，不将 MySQL 运行文件、个人数据或凭据提交进 Git 历史。
+开发者可以用 `package_release.ps1` 构建本地发布目录，再运行 `scripts/package_archive.py` 生成试用 ZIP。EXE、MySQL 运行文件和本地数据不纳入 Git，校验摘要见 [第12周 Windows 包清单](docs/evidence/week12-windows-package.json)。

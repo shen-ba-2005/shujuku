@@ -144,20 +144,21 @@ class Runtime:
             with connection.cursor() as cursor:
                 cursor.execute('CREATE DATABASE IF NOT EXISTS subscription_lab CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci')
                 cursor.execute("CREATE USER IF NOT EXISTS 'lab_app'@'localhost' IDENTIFIED BY %s", (config['password'],))
-                cursor.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON subscription_lab.* TO 'lab_app'@'localhost'")
+                cursor.execute("GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON subscription_lab.* TO 'lab_app'@'localhost'")
             connection.commit()
+        from database_setup import seed_database, upgrade_database
+
         with connect(database=True) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SHOW TABLES')
                 if not cursor.fetchall():
-                    for filename in ('001_schema.sql', '002_seed.sql'):
-                        for statement in (ROOT / 'database' / filename).read_text(encoding='utf-8').split(';'):
-                            if statement.strip():
-                                cursor.execute(statement)
+                    seed_database(cursor, ROOT)
                     connection.commit()
                     log('首次准备示例数据完成。')
                 else:
                     log('保留已有数据，未重复导入。')
+                upgrade_database(cursor, ROOT)
+            connection.commit()
 
     def start_services(self):
         import uvicorn

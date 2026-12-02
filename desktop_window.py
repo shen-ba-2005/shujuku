@@ -9,9 +9,34 @@ from desktop_runtime import DATA, Runtime, log
 
 
 def run():
-    import msvcrt
     user = C.WinDLL('user32', use_last_error=True)
     kernel = C.WinDLL('kernel32', use_last_error=True)
+    kernel.CreateMutexW.argtypes = [C.c_void_p, W.BOOL, W.LPCWSTR]
+    kernel.CreateMutexW.restype = W.HANDLE
+    kernel.CloseHandle.argtypes = [W.HANDLE]
+    user.FindWindowW.argtypes = [W.LPCWSTR, W.LPCWSTR]
+    user.FindWindowW.restype = W.HWND
+    user.SetForegroundWindow.argtypes = [W.HWND]
+    user.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
+    name = 'Shujuku_' + hashlib.sha256(os.path.normcase(str(DATA)).encode()).hexdigest()[:16]
+    C.set_last_error(0)
+    mutex = kernel.CreateMutexW(None, False, f'Local\\{name}')
+    error = C.get_last_error()
+    if not mutex:
+        raise C.WinError(error)
+    try:
+        if error == 183:
+            other = user.FindWindowW(name, None)
+            if other:
+                user.SetForegroundWindow(other)
+                user.PostMessageW(other, 0x8003, 0, 0)
+            return
+        run_window(name, user, kernel)
+    finally:
+        kernel.CloseHandle(mutex)
+
+
+def run_window(name, user, kernel):
     gdi = C.WinDLL('gdi32', use_last_error=True)
     result_type = C.c_ssize_t
     callback_type = C.WINFUNCTYPE(result_type, W.HWND, W.UINT, W.WPARAM, W.LPARAM)
@@ -28,36 +53,16 @@ def run():
     user.CreateWindowExW.restype = W.HWND
     user.DefWindowProcW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
     user.DefWindowProcW.restype = result_type
-    user.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
     user.SendMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
     user.SetWindowTextW.argtypes = [W.HWND, W.LPCWSTR]
     user.EnableWindow.argtypes = [W.HWND, W.BOOL]
     user.DestroyWindow.argtypes = [W.HWND]
     user.MessageBoxW.argtypes = [W.HWND, W.LPCWSTR, W.LPCWSTR, W.UINT]
-    user.SetForegroundWindow.argtypes = [W.HWND]
-    user.FindWindowW.argtypes = [W.LPCWSTR, W.LPCWSTR]
-    user.FindWindowW.restype = W.HWND
     user.ShowWindow.argtypes = [W.HWND, C.c_int]
     kernel.GetModuleHandleW.argtypes = [W.LPCWSTR]
     kernel.GetModuleHandleW.restype = W.HINSTANCE
     gdi.GetStockObject.argtypes = [C.c_int]
     gdi.GetStockObject.restype = W.HANDLE
-    name = 'Shujuku_' + hashlib.sha256(str(DATA).encode()).hexdigest()[:16]
-    lock = (DATA / 'launcher.lock').open('a+b')
-    lock.seek(0)
-    if lock.read(1) == b'':
-        lock.write(b'0')
-        lock.flush()
-    lock.seek(0)
-    try:
-        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-    except OSError:
-        other = user.FindWindowW(name, None)
-        if other:
-            user.SetForegroundWindow(other)
-            user.PostMessageW(other, 0x8003, 0, 0)
-        lock.close()
-        return
 
     stop_event = threading.Event()
     state = {'text': '正在准备应用，首次启动可能需要约半分钟…', 'ready': False,
@@ -167,6 +172,3 @@ def run():
     while user.GetMessageW(C.byref(message), None, 0, 0) > 0:
         user.TranslateMessage(C.byref(message))
         user.DispatchMessageW(C.byref(message))
-    lock.seek(0)
-    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
-    lock.close()
